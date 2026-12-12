@@ -3,93 +3,382 @@
 
 <head>
     <meta charset="UTF-8">
-    <title> 📊 Tracker Spese </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>📊 Tracker Spese</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%B8%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <div class="container">
-        <h1> 📊 Tracker Spese </h1>
 
-        <!-- FORM INSERIMENTO ENTRATA -->
-         <div class="form">
-            <input type="text" id="incomeDescription" placeholder="Descrizione Entrata">
-            <input type="number" min="0.01" step="0.01" id="incomeAmount" placeholder="Importo €">
-            <input type="date" id="incomeDate">
+        <h1>📊 Tracker Spese</h1>
 
-            <button id="incomeButton"> Aggiungi Entrata</button>
-         </div>
+        <!-- Contenitore dei riquadri dell'applicazione -->
+        <div class="dashboard-grid">
 
-         <!-- LISTA DELLE ENTRATE -->
-          <h2> Storico Entrate </h2>
-          <ul id="incomeList">  </ul>
+            <!-- Schermata Home -->
+            <div class="mobile-view active" data-view="home">
 
-        <!-- FORM INSERIMENTO SPESA -->
-        <div class="form">
-            <input type="text" id="description" placeholder="Descrizione Spesa">
-            <input type="number" min="0.01" step="0.01" id="amount" placeholder="Importo €">
-            <!-- Previene gli errore già dall'HTML -->
-            <input type="date" id="date">
+                <!-- =========================================
+                     1. RIEPILOGO FINANZIARIO
+                     ========================================= -->
 
-            <select id="category">
-                <option value="" selected disabled>
-                    Scegli dove inserire la spesa
-                </option>
-                <option value="Cibo"> 🍔 Cibo </option>
-                <option value="Trasporti"> 🚗 Trasporti </option>
-                <option value="Svago"> 🎮 Svago </option>
-                <option value="Altro"> 📦 Altro </option>
-            </select>
+                <div class="financial-summary dashboard-widget">
 
-            <button id="addBtn"> Aggiungi </button>
+                    <h2>💰 Riepilogo finanziario</h2>
+
+                    <p>
+                        Totale entrate: € <span id="totalIncome">0.00</span>
+                    </p>
+
+                    <p>
+                        Totale uscite: € <span id="totalExpense">0.00</span>
+                    </p>
+
+                    <p>
+                        Saldo disponibile: € <span id="balance">0.00</span>
+                    </p>
+
+                </div>
+
+                <!-- =========================================
+                     2. BUDGET MENSILE
+                     ========================================= -->
+
+                <div class="budget-section dashboard-widget">
+
+                    <h2>📅 Budget mensile</h2>
+
+                    <!-- Selezione del mese -->
+                    <label for="budgetMonth">Selezione mese</label>
+                    <input type="month" id="budgetMonth">
+
+                    <!-- Inserimento del budget -->
+                    <label for="budgetAmount">Budget Mensile</label>
+                    <input type="number" id="budgetAmount" min="0.01" step="0.01" placeholder="Importo budget €">
+
+                    <button type="button" id="saveBudgetBtn">
+                        Salva Budget
+                    </button>
+
+                    <!-- Riepilogo del budget -->
+                    <div class="budget-summary">
+                        <p>
+                            Budget impostato: €
+                            <span id="monthlyBudget">0.00</span>
+                        </p>
+                        <p>
+                            Spese del mese: €
+                            <span id="monthlyExpenses">0.00</span>
+                        </p>
+                        <p>
+                            Budget residuo: €
+                            <span id="remainingBudget">0.00</span>
+                        </p>
+                    </div>
+
+                    <!-- Barra di avanzamento -->
+                    <div class="budget-progress">
+                        <div id="budgetProgressBar"></div>
+                    </div>
+
+                    <!-- Percentuale utilizzata -->
+                    <p id="budgetPercentage">0%</p>
+
+                    <!-- Messaggio di avviso -->
+                    <p id="budgetWarning"></p>
+
+                </div>
+
+            </div> <!-- Fine schermata Home -->
 
 
-        </div>
+            <!-- Schermata Entrate -->
+            <div class="mobile-view" data-view="income">
+
+                <!-- =========================================
+                     3. MODULO INSERIMENTO ENTRATA
+                     ========================================= -->
+
+                <div class="form dashboard-widget">
+
+                    <h2>Aggiungi Entrata</h2>
+
+                    <label for="incomeDescription">Descrizione</label>
+                    <input type="text" id="incomeDescription" placeholder="Descrizione Entrata">
+
+                    <label for="incomeAmount">Importo</label>
+                    <input type="number" id="incomeAmount" min="0.01" step="0.01" placeholder="Importo €">
+
+                    <label for="incomeDate">Data</label>
+                    <input type="date" id="incomeDate">
+
+                    <button type="button" id="incomeButton">
+                        Aggiungi Entrata
+                    </button>
+
+                </div>
+
+                <!-- =========================================
+                     4. STORICO E FILTRI DELLE ENTRATE
+                     ========================================= -->
+
+                <section class="dashboard-widget history-widget">
+
+                    <h2>Storico Entrate</h2>
+
+                    <!-- Filtri delle entrate -->
+                    <div class="filters income-filters">
+
+                        <!-- Filtro per mese -->
+                        <div class="month-filter">
+                            <label for="filterIncomeMonth">Mese:</label>
+                            <input type="month" id="filterIncomeMonth">
+                        </div>
+
+                        <!-- Ricerca per descrizione -->
+                        <label for="searchIncome">Cerca entrata:</label>
+                        <input type="search" id="searchIncome" placeholder="Es. Stipendio">
+
+                        <!-- Reset dei filtri -->
+                        <button type="button" id="resetIncomeFilters">
+                            🔄 Reset filtri
+                        </button>
+
+                    </div>
+
+                    <!-- Lista delle entrate -->
+                    <ul id="incomeList"></ul>
+
+                    <!-- Totale delle entrate filtrate -->
+                    <h2 id="totalIncomeTitle">
+                        Totale entrate: €
+                        <span id="filteredIncomeTotal">0.00</span>
+                    </h2>
+
+                </section>
+
+            </div> <!-- Fine schermata Entrate -->
 
 
-        <!-- FILTRO -->
-        <div class="filters">
+            <!-- Schermata Spese -->
+            <div class="mobile-view" data-view="expenses">
 
-            <select id="filterCategory">
-                <option value="" selected disabled>Scegli una categoria</option>
-                <option value="all"> Tutte le categorie </option>
-                <option value="Cibo"> Cibo </option>
-                <option value="Trasporti"> Trasporti </option>
-                <option value="Svago"> Svago </option>
-                <option value="Altro"> Altro </option>
-            </select>
+                <!-- =========================================
+                     5. MODULO INSERIMENTO SPESA
+                     ========================================= -->
 
-            <div class="mont-filter">
-                <label for="filterMonth"> Mese: </label>
-                <input type="month" id="filterMonth">
-            </div>
+                <div class="form dashboard-widget">
 
-            <!-- RESET FILTRO -->
-            <button id="resetFilters"> 🔄 Reset filtri </button>
+                    <h2>Aggiungi Spesa</h2>
 
-        </div>
+                    <label for="description">Descrizione</label>
+                    <input type="text" id="description" placeholder="Descrizione Spesa">
+
+                    <label for="amount">Importo</label>
+                    <input type="number" id="amount" min="0.01" step="0.01" placeholder="Importo €">
+
+                    <label for="date">Data</label>
+                    <input type="date" id="date">
+
+                    <label for="category">Categoria</label>
+                    <select id="category">
+
+                        <option value="" selected disabled>
+                            Scegli dove inserire la spesa
+                        </option>
+
+                        <option value="Cibo">🍔 Cibo</option>
+                        <option value="Trasporti">🚗 Trasporti</option>
+                        <option value="Svago">🎮 Svago</option>
+                        <option value="Diesel">⛽ Diesel</option>
+                        <option value="AS Roma">⚽ AS Roma</option>
+                        <option value="Amazon">📦 Amazon</option>
+                        <option value="Manga">📚 Manga</option>
+                        <option value="Figure">🧸 Figure</option>
+                        <option value="Viaggi">✈️ Viaggi</option>
+                        <option value="Vestiti">👕 Vestiti</option>
+                        <option value="Altro">📦 Altro</option>
+
+                    </select>
+
+                    <button type="button" id="addBtn">
+                        Aggiungi Spesa
+                    </button>
+
+                </div>
+
+                <!-- =========================================
+                     6. STORICO E FILTRI DELLE SPESE
+                     ========================================= -->
+
+                <section class="dashboard-widget history-widget">
+
+                    <!-- Filtri delle spese -->
+                    <div class="filters">
+
+                        <div class="expense-year-filter">
+                            <label for="filterExpenseYear">Anno</label>
+                            <select id="filterExpenseYear"></select>
+                        </div>
+
+                        <label for="filterCategory">Categoria</label>
+                        <select id="filterCategory">
+
+                            <option value="" selected disabled>
+                                Scegli una categoria
+                            </option>
+
+                            <option value="all" selected>Tutte le categorie</option>
+                            <option value="Cibo">Cibo</option>
+                            <option value="Trasporti">Trasporti</option>
+                            <option value="Svago">Svago</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="AS Roma">AS Roma</option>
+                            <option value="Amazon">Amazon</option>
+                            <option value="Manga">Manga</option>
+                            <option value="Figure">Figure</option>
+                            <option value="Viaggi">Viaggi</option>
+                            <option value="Vestiti">Vestiti</option>
+                            <option value="Altro">Altro</option>
+
+                        </select>
+
+                        <div class="month-filter">
+                            <label for="filterMonth">Mese:</label>
+                            <input type="month" id="filterMonth">
+                        </div>
+
+                        <button type="button" id="resetFilters">
+                            🔄 Reset filtri
+                        </button>
+
+                    </div>
+
+                    <h2>Storico Spese</h2>
+                    <ul id="expenseList"></ul>
+
+                    <!-- Totale delle spese filtrate -->
+                    <h2 id="totalTitle">
+                        Totale: € <span id="total">0.00</span>
+                    </h2>
+
+                </section>
+
+                <!-- =========================================
+                     7. GRAFICO DELLE SPESE
+                     ========================================= -->
+
+                <div class="chart-container dashboard-widget">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+            </div> <!-- Fine schermata Spese -->
 
 
+            <!-- Schermata Andamento -->
+            <div class="mobile-view" data-view="charts">
 
-        <!-- LISTA SPESE -->
-        <ul id="expenseList"></ul>
+                <!-- =========================================
+                     8. GRAFICO COMPARATIVO ENTRATE E USCITE
+                     ========================================= -->
 
-        <!-- TOTALE -->
-        <h2 id="totalTitle">
-            Totale: € <span id="total"> 0 </span>
-        </h2>
+                <div class="annual-chart-section dashboard-widget">
 
-        <!-- CONTENITORE DEL GRAFICO A TORTA -->
-        <div class="chart-container">
-            <canvas id="expenseChart"></canvas>
-        </div>
+                    <h2>📊 Andamento finanziario</h2>
+
+                    <!-- Filtro per anno -->
+                    <div class="year-filter">
+                        <label for="filterYear">Seleziona anno:</label>
+                        <select id="filterYear"></select>
+                    </div>
+
+                    <!-- Grafico comparativo -->
+                    <div class="annual-chart-container">
+                        <canvas id="annualChart"></canvas>
+                    </div>
+
+                    <!-- Riepilogo finanziario annuale -->
+                    <div class="annual-summary">
+
+                        <h3>Riepilogo annuale</h3>
+
+                        <p>
+                            Entrate annuali: €
+                            <span id="annualIncome">0.00</span>
+                        </p>
+
+                        <p>
+                            Uscite annuali: €
+                            <span id="annualExpenses">0.00</span>
+                        </p>
+
+                        <p>
+                            Saldo annuale: €
+                            <span id="annualBalance">0.00</span>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div> <!-- Fine schermata Andamento -->
+
+        </div> <!-- Fine dashboard-grid -->
+
+    </div> <!-- Fine container -->
 
 
+    <!-- Navigazione mobile -->
+    <nav class="mobile-navigation" aria-label="Navigazione principale">
 
-    </div>
+        <button type="button" class="mobile-nav-button" data-view-target="home" aria-pressed="true">
+            <span aria-hidden="true">🏠</span>
+            <span>Home</span>
+        </button>
+
+        <button type="button" class="mobile-nav-button" data-view-target="income" aria-pressed="false">
+            <span aria-hidden="true">💰</span>
+            <span>Entrate</span>
+        </button>
+
+        <button type="button" class="mobile-nav-button" data-view-target="expenses" aria-pressed="false">
+            <span aria-hidden="true">💸</span>
+            <span>Spese</span>
+        </button>
+
+        <button type="button" class="mobile-nav-button" data-view-target="charts" aria-pressed="false">
+            <span aria-hidden="true">📊</span>
+            <span>Andamento</span>
+        </button>
+
+    </nav>
+
+
+    <!-- =========================================
+         9. LIBRERIE ESTERNE
+         ========================================= -->
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="script.js"></script>
+
+    <!-- =========================================
+         10. FILE JAVASCRIPT
+         ========================================= -->
+
+    <script src="js/storage.js"></script>
+    <script src="js/summary.js"></script>
+    <script src="js/expenses.js"></script>
+    <script src="js/incomes.js"></script>
+    <script src="js/budget.js"></script>
+    <script src="js/chart.js"></script>
+
+    <!-- File principale -->
+    <script src="js/script.js"></script>
+
 </body>
 
 </html>

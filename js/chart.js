@@ -190,7 +190,10 @@ function renderAnnualChart(year) {
 
                 x: {
                     ticks: {
-                        color: "#ffffff"
+                        color: "#ffffff",
+                        autoSkip: false,
+                        maxRotation: 45,
+                        minRotation: 45
                     },
                     grid: {
                         display: false

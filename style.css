@@ -643,11 +643,13 @@ button:focus-visible {
         display: flex;
         flex-direction: column;
         gap: 20px;
+        min-width: 0;
     }
 
-    /* Tengo spazio in fondo per la barra fissa */
-    body {
-        padding-bottom: 90px;
+    /* Evito che un widget allarghi la schermata oltre il telefono */
+    .mobile-view.active>* {
+        min-width: 0;
+        max-width: 100%;
     }
 
     /* Barra fissa nella parte inferiore dello schermo */

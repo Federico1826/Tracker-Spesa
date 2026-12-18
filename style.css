@@ -620,9 +620,11 @@ button:focus-visible {
         font-size: 1.1rem;
     }
 
-    .chart-container {
-        height: 220px;
-    }
+    /* Aumento lo spazio per il grafico a torta su telefono */
+.chart-container {
+    height: 360px;
+    position: relative;
+}
 
     #expenseList li,
     #incomeList li {
